@@ -1,0 +1,52 @@
+name: Android nightly
+
+# Builds the release APK on every change to the app and publishes it as a prerelease. The tag carries
+# the build number, which is also the versionCode, so the app compares exact builds and several
+# releases on one day stay distinguishable.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "gradle/**"
+      - ".github/workflows/android-nightly.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-nightly
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version_code: ${{ steps.version.outputs.version_code }}
+    steps:
+      - id: version
+        name: Stamp the build
+        run: |
+          set -euo pipefail
+          epoch=$(date -u +%s)
+          echo "tag=nightly-$(date -u +%Y%m%d)-${epoch}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${epoch}" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: version
+    uses: mliemm/kit/.github/workflows/android-release.yml@v0.22.0
+    with:
+      variant: Release
+      version_name: ${{ needs.version.outputs.tag }}
+      version_code: ${{ needs.version.outputs.version_code }}
+      release_tag: ${{ needs.version.outputs.tag }}
+      release_title: LiveLyrics nightly ${{ needs.version.outputs.tag }}
+      prerelease: true
+    secrets: inherit
