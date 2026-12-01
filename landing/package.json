@@ -11,8 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check",
-    "lint": "biome check .",
-    "format": "biome format --write .",
+    "lint": "oxlint",
+    "format": "oxfmt .",
     "prepare": "husky"
   },
   "dependencies": {
@@ -20,8 +20,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
-    "@biomejs/biome": "^2.5.2",
     "husky": "^9.1.7",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "typescript": "^6.0.3"
   }
 }
