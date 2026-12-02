@@ -18,5 +18,6 @@ jobs:
       working_directory: landing
       run: |
         bun run lint
+        bun run format:check
         bun run typecheck
         bun run build

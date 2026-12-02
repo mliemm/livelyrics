@@ -7,13 +7,14 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "typecheck": "astro check",
-    "lint": "oxlint",
+    "dev": "astro dev",
     "format": "oxfmt .",
-    "prepare": "husky"
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint",
+    "prepare": "husky",
+    "preview": "astro preview",
+    "typecheck": "astro check"
   },
   "dependencies": {
     "astro": "^7.0.3"
