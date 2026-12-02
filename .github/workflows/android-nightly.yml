@@ -41,7 +41,7 @@ jobs:
 
   release:
     needs: version
-    uses: mliemm/kit/.github/workflows/android-release.yml@v0.22.0
+    uses: mliemm/kit/.github/workflows/android-release.yml@v0.27.0
     with:
       variant: Release
       version_name: ${{ needs.version.outputs.tag }}
