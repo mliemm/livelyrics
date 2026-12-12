@@ -26,6 +26,22 @@ class LrcParserTest {
     }
 
     @Test
+    fun `enhanced lrc word tags are stripped from the line text`() {
+        val result = LrcParser.parse(
+            "[00:37.812]<00:37.812>'Cause <00:38.054>I <00:38.378><00:38.944>might " +
+                "<00:39.308>make <00:40.115><00:40.561>a <00:40.723>move <00:42.095>"
+        )
+        assertEquals("'Cause I might make a move", result.single().text)
+        assertEquals(37812L, result.single().startTime)
+    }
+
+    @Test
+    fun `a line left empty by its word tags is dropped`() {
+        val result = LrcParser.parse("[00:37.769]<00:37.769>")
+        assertTrue(result.isEmpty())
+    }
+
+    @Test
     fun `an oversized digit run is skipped instead of crashing the whole parse`() {
         val result = LrcParser.parse(
             "[99999999999999999999:00.00]bad line\n[00:05.00]good line"
