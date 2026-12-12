@@ -6,6 +6,10 @@ object LrcParser {
 
     private val TIME_TAG_REGEX = Regex("\\[(\\d+):(\\d+)(?:\\.(\\d+))?\\]")
 
+    // Enhanced LRC, which LRCLIB serves for some tracks, tags every word with
+    // <mm:ss.xxx>. Sync here is per line, so the word tags are dropped.
+    private val WORD_TAG_REGEX = Regex("<\\d+:\\d+(?:\\.\\d+)?>")
+
     fun parse(lrcContent: String): List<SyncedLyricLine> {
         return lrcContent.lines()
             .flatMap { parseLine(it) }
@@ -34,7 +38,9 @@ object LrcParser {
             return emptyList()
         }
 
-        val lyricText = line.substring(matches.last().range.last + 1).trim()
+        val lyricText = WORD_TAG_REGEX
+            .replace(line.substring(matches.last().range.last + 1), "")
+            .trim()
         if (lyricText.isEmpty()) return emptyList()
 
         return timeTags.map { SyncedLyricLine(it, lyricText) }

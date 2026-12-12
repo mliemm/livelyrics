@@ -5,6 +5,12 @@ enum LRCParser {
         pattern: #"\[(\d+):(\d+)(?:\.(\d+))?\]"#
     )
 
+    // Enhanced LRC, which LRCLIB serves for some tracks, tags every word with
+    // <mm:ss.xxx>. Sync here is per line, so the word tags are dropped.
+    private static let wordTimestampExpression = try! NSRegularExpression(
+        pattern: #"<\d+:\d+(?:\.\d+)?>"#
+    )
+
     static func parse(_ content: String) -> [LyricLine] {
         let parsed = content.components(separatedBy: .newlines).flatMap(parseLine)
         return parsed.sorted { $0.startTimeMilliseconds < $1.startTimeMilliseconds }
@@ -27,7 +33,13 @@ enum LRCParser {
             return []
         }
 
-        let text = String(line[lastTimestampRange.upperBound...])
+        let rawText = String(line[lastTimestampRange.upperBound...])
+        let text = wordTimestampExpression
+            .stringByReplacingMatches(
+                in: rawText,
+                range: NSRange(rawText.startIndex..., in: rawText),
+                withTemplate: ""
+            )
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return [] }
 
