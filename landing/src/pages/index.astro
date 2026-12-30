@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import library from '../assets/screens/library.webp';
 import lyrics from '../assets/screens/lyrics.webp';
 import mac from '../assets/screens/mac.png';
@@ -8,7 +8,7 @@ import seek from '../assets/screens/seek.webp';
 import settings from '../assets/screens/settings.webp';
 import song from '../assets/screens/song.webp';
 
-const GITHUB_REPO = 'mliem2k/livelyrics';
+const GITHUB_REPO = 'mliemm/livelyrics';
 const REPO_URL = `https://github.com/${GITHUB_REPO}`;
 // Every build is published as a prerelease, and GitHub's /releases/latest skips prereleases
 // (it answers 404), so the fallback goes to the releases list instead.
@@ -21,6 +21,8 @@ const alsoIn = [
   'Nothing runs in the background while no music is playing.',
   'Works with Spotify, YouTube Music, Apple Music, Tidal and other music apps. Video apps are ignored.',
 ];
+const heroImage = { src: lyrics, widths: [300, 480, 640], sizes: '(min-width: 900px) 340px, 300px' };
+const hero = await getImage(heroImage);
 ---
 
 <!doctype html>
@@ -40,6 +42,7 @@ const alsoIn = [
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" as="image" imagesrcset={hero.srcSet.attribute} imagesizes={heroImage.sizes} fetchpriority="high" />
   <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
   <style>
     @font-face {
@@ -360,9 +363,7 @@ const alsoIn = [
         </div>
         <div class="phone">
           <Image
-            src={lyrics}
-            widths={[300, 480, 640]}
-            sizes="(min-width: 900px) 340px, 300px"
+            {...heroImage}
             alt="The LiveLyrics home screen playing Blinding Lights by The Weeknd. The current lyric line is white and the lines around it are dimmed, over a gradient taken from the album cover, with a seek bar and player controls below."
             loading="eager"
             fetchpriority="high"
@@ -388,6 +389,7 @@ const alsoIn = [
             sizes="(min-width: 900px) 340px, 300px"
             alt="The start of Starboy by The Weeknd, with the first lyric line in white, the seek bar at 0:13 of 3:20 and the player controls."
             loading="lazy"
+            fetchpriority="low"
           />
         </div>
       </section>
@@ -400,6 +402,7 @@ const alsoIn = [
             sizes="(min-width: 900px) 340px, 300px"
             alt="A Queue sheet listing five songs by The Weeknd, with Blinding Lights marked as playing."
             loading="lazy"
+            fetchpriority="low"
           />
         </div>
         <div class="copy">
@@ -428,6 +431,7 @@ const alsoIn = [
               sizes="(min-width: 900px) 340px, 45vw"
               alt="The Library screen listing two saved songs with coloured letter tiles."
               loading="lazy"
+              fetchpriority="low"
             />
           </div>
           <div class="phone">
@@ -437,6 +441,7 @@ const alsoIn = [
               sizes="(min-width: 900px) 340px, 45vw"
               alt="A saved song opened as a sheet, with Share .lrc and Delete buttons above its lyrics."
               loading="lazy"
+              fetchpriority="low"
             />
           </div>
         </div>
@@ -450,6 +455,7 @@ const alsoIn = [
             sizes="(min-width: 900px) 340px, 300px"
             alt="The Settings screen with grouped panels for lyrics sources and playback, an app updates panel reading You are up to date, and a storage panel with a clear saved lyrics action."
             loading="lazy"
+            fetchpriority="low"
           />
         </div>
         <div class="copy">
@@ -512,6 +518,7 @@ const alsoIn = [
             sizes="(min-width: 900px) 380px, 100vw"
             alt="The LiveLyrics popup on a Mac playing I Follow Rivers by Lykke Li, with the title and artist on one line and the current lyric line in bold white between dimmed lines."
             loading="lazy"
+            fetchpriority="low"
           />
         </div>
       </div>
@@ -565,7 +572,8 @@ const alsoIn = [
 
     (async () => {
       try {
-        const res = await fetch('https://api.github.com/repos/mliem2k/livelyrics/releases', {
+        const res = await fetch('https://api.github.com/repos/mliemm/livelyrics/releases', {
+          priority: 'low',
           signal: AbortSignal.timeout(6000),
         });
         if (!res.ok) return;
